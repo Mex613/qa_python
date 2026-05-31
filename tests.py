@@ -15,6 +15,22 @@ class TestBooksCollector:
         assert book_name in books
         assert books[book_name] == ''
 
+    def test_add_new_book_min_length_name(self):
+        collector = BooksCollector()
+        min_name = 'A'
+        collector.add_new_book(min_name)
+        books = collector.get_books_genre()
+        assert min_name in books
+        assert books[min_name] == ''
+
+    def test_add_new_book_max_length_name(self):
+        collector = BooksCollector()
+        max_name = 'a' * 40
+        collector.add_new_book(max_name)
+        books = collector.get_books_genre()
+        assert max_name in books
+        assert books[max_name] == ''
+
     def test_add_new_book_empty_name(self):
         collector = BooksCollector()
         empty_name = ''
@@ -33,8 +49,16 @@ class TestBooksCollector:
         collector = BooksCollector()
         collector.add_new_book('Гордость и предубеждение и зомби')
         collector.add_new_book('Что делать, если ваш кот хочет вас убить')
-        # Исправлено: используем get_books_genre вместо несуществующего get_books_rating
         assert len(collector.get_books_genre()) == 2
+
+    def test_add_new_book_duplicate(self):
+        collector = BooksCollector()
+        book_name = 'Гарри Поттер'
+        collector.add_new_book(book_name)
+        collector.add_new_book(book_name)
+        books = collector.get_books_genre()
+        assert len(books) == 1
+        assert book_name in books
 
     @pytest.mark.parametrize("genre", [
         'Фантастика',
@@ -97,7 +121,6 @@ class TestBooksCollector:
         assert isinstance(books_genre, dict)
         assert len(books_genre) == 0
 
-    # Исправленная версия: проверяем только один жанр, чтобы локализовать проблему
     def test_get_books_for_children_includes_cartoons(self):
         collector = BooksCollector()
         book_name = 'Мультфильм'
@@ -141,10 +164,12 @@ class TestBooksCollector:
         collector.delete_book_from_favorites(book_name)
         favorites = collector.get_list_of_favorites_books()
         assert book_name not in favorites
+
     def test_get_list_of_favorites_books_empty_initially(self):
         collector = BooksCollector()
         favorites = collector.get_list_of_favorites_books()
         assert favorites == []
+
     def test_get_list_of_favorites_books_after_adding(self):
         collector = BooksCollector()
         book_name = 'Книга 1'
